@@ -364,17 +364,9 @@ const HUNT = {
           game: { type: "halfsunk", message: ["YOU ARE MY", "FAVORITE", "ADVENTURE"] } }
       ],
       piece: "A" },
-    { soon: true, name: "Bouldering Project", icon: "climb",    lat: 40.75496, lng: -111.90308, radius: 75,  puzzle: "PUZZLE 1",  answers: ["answer1"],  prize: "PRIZE 1",  piece: "E" },
-    { soon: true, name: "H Rock",             icon: "mountain", lat: 40.73055, lng: -111.81129, radius: 80,  puzzle: "PUZZLE 2",  answers: ["answer2"],  prize: "PRIZE 2",  piece: "T" },
-    { soon: true, name: "UMFA",               icon: "art",      lat: 40.76046, lng: -111.84331, radius: 90,  puzzle: "PUZZLE 3",  answers: ["answer3"],  prize: "PRIZE 3",  piece: "O" },
-    { soon: true, name: "Savers",             icon: "bag",      lat: 40.70105, lng: -111.80381, radius: 90,  puzzle: "PUZZLE 4",  answers: ["answer4"],  prize: "PRIZE 4",  piece: "H" },
-    { soon: true, name: "Barnes & Noble",     icon: "book",     lat: 40.72511, lng: -111.85921, radius: 90,  puzzle: "PUZZLE 5",  answers: ["answer5"],  prize: "PRIZE 5",  piece: "V" },
-    { soon: true, name: "Hogle Zoo",          icon: "giraffe",  lat: 40.75037, lng: -111.81417, radius: 250, puzzle: "PUZZLE 6",  answers: ["answer6"],  prize: "PRIZE 6",  piece: "I" },
-    { soon: true, name: "Wasatch Hollow",     icon: "trees",    lat: 40.73449, lng: -111.84399, radius: 150, puzzle: "PUZZLE 7",  answers: ["answer7"],  prize: "PRIZE 7",  piece: "E" },
-    { soon: true, name: "Loki Coffee",        icon: "coffee",   lat: 40.75015, lng: -111.88152, radius: 60,  puzzle: "PUZZLE 8",  answers: ["answer8"],  prize: "PRIZE 8",  piece: "F" },
     // No GPS for this one: it opens on the night of the Geminids (Sunday evening Dec 13 until dawn
     // Monday Dec 14), and she unlocks it by pointing her phone at the Moon.
-    { soon: true, name: "Under the Stars",    icon: "stargaze", aim: true, piece: "O",
+    { name: "Under the Stars",    icon: "stargaze", aim: true, piece: "O",
       opens: "2026-12-13T17:00:00-07:00", closes: "2026-12-14T07:30:00-07:00",
       opensText: "This adventure opens on the evening of Sunday, December 13, the peak of the Geminid meteor shower. Save the date!",
       closedText: "The night of the Geminids has passed.",
@@ -407,6 +399,14 @@ const HUNT = {
       game: { type: "satbeam", word: "BACKTOYOU", say: "back to you", lead: "However far away I am, I’ll always find my way",
         launch: 4, land: 0, ok: [[3,5],[1,3],[3,1],[5,0],[5,2]],
         rows: [".#R...", "Sf.b.E", ".T.K.M", "ff#bCb", "O....A", "bYb.ff", "fOf.B.", "U.#..."] } },
+    { soon: true, name: "Bouldering Project", icon: "climb",    lat: 40.75496, lng: -111.90308, radius: 75,  puzzle: "PUZZLE 1",  answers: ["answer1"],  prize: "PRIZE 1",  piece: "E" },
+    { soon: true, name: "H Rock",             icon: "mountain", lat: 40.73055, lng: -111.81129, radius: 80,  puzzle: "PUZZLE 2",  answers: ["answer2"],  prize: "PRIZE 2",  piece: "T" },
+    { soon: true, name: "UMFA",               icon: "art",      lat: 40.76046, lng: -111.84331, radius: 90,  puzzle: "PUZZLE 3",  answers: ["answer3"],  prize: "PRIZE 3",  piece: "O" },
+    { soon: true, name: "Savers",             icon: "bag",      lat: 40.70105, lng: -111.80381, radius: 90,  puzzle: "PUZZLE 4",  answers: ["answer4"],  prize: "PRIZE 4",  piece: "H" },
+    { soon: true, name: "Barnes & Noble",     icon: "book",     lat: 40.72511, lng: -111.85921, radius: 90,  puzzle: "PUZZLE 5",  answers: ["answer5"],  prize: "PRIZE 5",  piece: "V" },
+    { soon: true, name: "Hogle Zoo",          icon: "giraffe",  lat: 40.75037, lng: -111.81417, radius: 250, puzzle: "PUZZLE 6",  answers: ["answer6"],  prize: "PRIZE 6",  piece: "I" },
+    { soon: true, name: "Wasatch Hollow",     icon: "trees",    lat: 40.73449, lng: -111.84399, radius: 150, puzzle: "PUZZLE 7",  answers: ["answer7"],  prize: "PRIZE 7",  piece: "E" },
+    { soon: true, name: "Loki Coffee",        icon: "coffee",   lat: 40.75015, lng: -111.88152, radius: 60,  puzzle: "PUZZLE 8",  answers: ["answer8"],  prize: "PRIZE 8",  piece: "F" },
     { soon: true, name: "Guitar Center",      icon: "guitar",   lat: 40.64678, lng: -111.94265, radius: 90,  puzzle: "PUZZLE 10", answers: ["answer10"], prize: "PRIZE 10", piece: "H" }
   ]
 };
