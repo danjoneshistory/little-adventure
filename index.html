@@ -75,7 +75,7 @@
                   The rows hold the solved stones; each stone starts turned the wrong way. Ask Claude to make a new grid.
                 Satellite beam (space sunbeam: tap satellites to bounce a light from Earth through the letters in order and back home):
                 { type: "satbeam", word: "BACKTOYOU", launch: column of the dish, land: column where it comes home,
-                  lead: "shown before the word at the end", rows: [...] }   rows use . space, # asteroid, f = "/" satellite,
+                  lead: "shown before the word at the end", ok: [[row, col], ...] satellites that start turned the right way, rows: [...] }   rows use . space, # asteroid, f = "/" satellite,
                   b = "\\" satellite, letters = stars. New grids come from tools/satbeam_gen.py (WORD SEED).
                 Half-sunk letters (wooden letter blocks with only their tops above water):
                 { type: "halfsunk", message: ["YOU ARE MY", "FAVORITE", "ADVENTURE"] }   (up to 3 lines)
@@ -405,8 +405,8 @@ const HUNT = {
       },
       puzzle: "Phaethon, the little rock behind tonight’s shooting stars, was the first asteroid ever discovered by a satellite, back in 1983. Now it’s your turn to put some satellites to work. A light is shining up from Earth. Tap the satellites to turn them, bounce the light through the letters in the right order, and bring it back home to the heart.",
       game: { type: "satbeam", word: "BACKTOYOU", say: "back to you", lead: "However far away I am, I’ll always find my way",
-        launch: 2, land: 5,
-        rows: ["Ef.T.b", "....#O", "MbbfYf", "..KO..", "#.Cb.b", "..A..U", ".#B..."] } },
+        launch: 4, land: 0, ok: [[3,5],[3,3],[1,3],[3,1],[5,0],[5,2]],
+        rows: [".#R...", "Sf.b.E", ".T.K.M", "ff#bCb", "O....A", "bYb.ff", "fOf.B.", "U.#..."] } },
     { soon: true, name: "Guitar Center",      icon: "guitar",   lat: 40.64678, lng: -111.94265, radius: 90,  puzzle: "PUZZLE 10", answers: ["answer10"], prize: "PRIZE 10", piece: "H" }
   ]
 };
@@ -741,6 +741,8 @@ label.ghost{display:block; text-align:center; color:var(--muted); border:2px das
 .sbSat .snSpin line{stroke:#A9B8F0; stroke-width:.8; opacity:.7}
 .sbSat .snSpin rect.sbBody{fill:#E9C46A; stroke:#8C6A1E; stroke-width:1.2}
 .sbSat:focus-visible .sbBody{stroke:#FF4F8B; stroke-width:3}
+.sbSat.hinted .sbBody{fill:#FF7AB8; stroke:#fff; stroke-width:1.6}
+.sbSat.hinted .sbPanel{stroke:#FFB3D1; stroke-width:1.6}
 .sbRock{fill:#6B5E57; stroke:#3E3531; stroke-width:1.5}
 .sbPad circle{fill:#2A2F66; stroke:#8C93D9; stroke-width:1.4; transition:fill .25s}
 .sbPad text{fill:#E8EBFF; font:600 17px Fredoka, ui-rounded, sans-serif; transition:fill .25s}
@@ -2549,10 +2551,14 @@ function satbeam(root, game, onWin){
   const rows = game.rows, R = rows.length, C = rows[0].length, word = game.word.toUpperCase();
   const CELL = 48, X0 = 36, Y0 = 34, W = 360, GB = Y0 + R * CELL, H = GB + 74;
   const sats = new Map(), pads = new Map(), rocks = new Set();
+  const startRight = new Set((game.ok || []).map(([r, c]) => r * C + c));
   rows.forEach((row, r) => [...row].forEach((ch, c) => {
     const k = r * C + c;
-    // the rows hold the solution; every satellite starts turned the wrong way
-    if (ch === "f" || ch === "b") sats.set(k, {r, c, v: ch === "f" ? 1 : 0, a0: ch === "f" ? 45 : -45, turns: 0});
+    // the rows hold the solution; satellites listed in game.ok start the right way, the rest the wrong way
+    if (ch === "f" || ch === "b"){
+      const sol = ch === "f" ? 0 : 1, v = startRight.has(k) ? sol : 1 - sol;
+      sats.set(k, {r, c, sol, v, a0: v === 0 ? -45 : 45, turns: 0});
+    }
     else if (ch === "#") rocks.add(k);
     else if (ch !== ".") pads.set(k, ch.toUpperCase());
   }));
@@ -2589,6 +2595,9 @@ function satbeam(root, game, onWin){
     }
     return {pts, lit, litCells, end: "space"};
   }
+  // the satellites in the order the finished beam meets them, for hints
+  const order = (() => { const seen = []; for (let n = 0, r = R - 1, c = game.launch, d = "N"; n < 200 && r >= 0 && r < R && c >= 0 && c < C; n++){
+    const s = sats.get(r * C + c); if (s){ seen.push(s); d = (s.sol === 0 ? FWD : BCK)[d]; } const [dr, dc] = STEP[d]; r += dr; c += dc; } return seen; })();
 
   let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   let stars = "";
@@ -2655,7 +2664,8 @@ function satbeam(root, game, onWin){
                 sv("line", {x1:x - 14.5, y1:y - 4, x2:x - 14.5, y2:y + 4}), sv("line", {x1:x + 14.5, y1:y - 4, x2:x + 14.5, y2:y + 4}),
                 sv("rect", {class:"sbBody", x:x - 6, y:y - 6, width:12, height:12, rx:2}));
     g.append(spin); gSats.append(g); s.spin = spin;
-    const turn = () => { if (over) return; s.v ^= 1; s.turns++; draw(); };
+    s.g = g;
+    const turn = () => { if (over) return; s.v ^= 1; s.turns++; g.classList.remove("hinted"); draw(); };
     g.addEventListener("click", turn);
     g.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); turn(); } });
   });
@@ -2663,7 +2673,18 @@ function satbeam(root, game, onWin){
   const tray = el("div", {class:"lkTray", "aria-live":"polite"});
   const info = el("p", {class:"lkInfo"});
   const msg = el("p", {class:"status", role:"status"});
-  wrap.append(scene, info, tray, msg);
+  const hint = el("button", {type:"button", class:"ghost lkHint"}, "Hint: turn one satellite for me");
+  hint.addEventListener("click", () => {
+    if (over) return;
+    // fix the first satellite along the finished path that is still turned wrong, and mark it
+    const s = order.find(x => x.v !== x.sol);
+    if (!s) return;
+    s.v = s.sol; s.turns++; s.g.classList.add("hinted"); draw();
+    if (over) return;
+    const left = order.filter(x => x.v !== x.sol).length;
+    flashMsg(msg, left ? `That glowing satellite is turned the right way now. ${left} more to go.` : "Every satellite on the path is turned the right way now.", "ok");
+  });
+  wrap.append(scene, info, tray, hint, msg);
   root.append(wrap);
 
   let over = false;
@@ -2679,7 +2700,7 @@ function satbeam(root, game, onWin){
     info.textContent = t.end === "rock" ? "The light hits an asteroid." : t.end === "space" ? "The light drifts off into space."
       : t.end === "earth" ? "The light comes back to Earth, but not at the heart." : "The light comes home…";
     if (t.end === "home" && t.lit.join("") === word){
-      over = true; wrap.classList.add("calm"); svg.classList.add("won");
+      over = true; wrap.classList.add("calm"); svg.classList.add("won"); hint.hidden = true;
       info.textContent = "The light comes home to Earth!";
       flashMsg(msg, (game.lead ? game.lead + " " : "") + (game.say || word.toLowerCase()) + "! 💕", "ok");
       setTimeout(onWin, 2600);

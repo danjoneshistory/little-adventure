@@ -7,9 +7,10 @@ In the printed grid, / is an "f" satellite and \\ a "b" satellite in index.html 
 """
 import random, itertools, sys
 
-R, C = 7, 6
+R, C = 8, 6
 WORD = sys.argv[1].upper() if len(sys.argv) > 1 else "BACKTOYOU"
-DECOYS = "ME"
+DECOYS = "MERS"
+MAXRUN = 3   # longest straight stretch of the beam (in cells) between satellites
 DIRS = {"E": (0, 1), "W": (0, -1), "N": (-1, 0), "S": (1, 0)}
 SLASH = {"E": "N", "N": "E", "W": "S", "S": "W"}
 BACK = {"E": "S", "S": "E", "W": "N", "N": "W"}
@@ -40,7 +41,8 @@ def walk(rng):
     while 0 <= r < R and 0 <= c < C:
         if (r, c) in seen: return None
         seen.add((r, c)); cells.append((r, c))
-        if len(cells) > 1 and rng.random() < 0.42:
+        run = len(cells) - (cells.index(stones[-1]) if stones else 0)
+        if len(cells) > 1 and (rng.random() < 0.45 or run >= MAXRUN):
             nd = rng.choice(SIDES[d]); stones.append((r, c)); config.append(TURN[(d, nd)]); d = nd
         dr, dc = DIRS[d]; r, c = r + dr, c + dc
     if r != R or c == c0: return None
@@ -50,14 +52,14 @@ def attempt(rng):
     w = walk(rng)
     if not w: return None
     c0, stones, config, cells, ex = w
-    if not (7 <= len(stones) <= 11): return None
+    if not (11 <= len(stones) <= 14): return None
     water = [x for x in cells if x not in stones]
     if len(water) < len(WORD): return None
     idx = sorted(rng.sample(range(len(water)), len(WORD)))
     pads = {water[i]: WORD[k] for k, i in enumerate(idx)}
     off = [(a, b) for a in range(R) for b in range(C) if (a, b) not in cells]
-    if len(off) < 5: return None
-    picks = rng.sample(off, 5)
+    if len(off) < 3 + len(DECOYS): return None
+    picks = rng.sample(off, 3 + len(DECOYS))
     rocks = set(picks[:3])
     for ch, cell in zip(DECOYS, picks[3:]): pads[cell] = ch
     wins = hits = 0
@@ -68,12 +70,24 @@ def attempt(rng):
             if lit(cs, pads) == WORD:
                 wins += 1
                 if wins > 1: return None
-    if wins != 1 or hits < 4: return None
-    return dict(launch=c0, land=ex[1], stones=stones, rocks=rocks, config=config, pads=pads, pathlen=len(cells), hits=hits)
+    if wins != 1 or hits < 12: return None
+    # starting turns: about half the satellites start the right way, but the opening view
+    # must give away at most the first letter and must not already reach home
+    for _ in range(200):
+        start = [v if rng.random() < .45 else 1 - v for v in config]
+        if start == config: continue
+        cs, e2 = trace(stones, rocks, start, c0)
+        shown = lit(cs, pads)
+        k = 0
+        while k < len(shown) and k < len(WORD) and shown[k] == WORD[k]: k += 1
+        if k <= 1 and e2 != ex: break
+    else: return None
+    ok = [list(stones[i]) for i in range(len(stones)) if start[i] == config[i]]
+    return dict(launch=c0, land=ex[1], stones=stones, rocks=rocks, config=config, pads=pads, pathlen=len(cells), hits=hits, ok=ok)
 
 rng = random.Random(int(sys.argv[2]) if len(sys.argv) > 2 else 1)
 best = None
-for t in range(200000):
+for t in range(60000):
     a = attempt(rng)
     if a and (best is None or (len(a["stones"]), a["pathlen"]) > (len(best["stones"]), best["pathlen"])): best = a
 if not best: sys.exit("No grid found; try another seed.")
@@ -82,4 +96,5 @@ for (r, c) in best["rocks"]: g[r][c] = "#"
 for (r, c), ch in best["pads"].items(): g[r][c] = ch
 for k, (r, c) in enumerate(best["stones"]): g[r][c] = "f" if best["config"][k] == 0 else "b"
 print(f'launch: {best["launch"]}, land: {best["land"]}, satellites: {len(best["stones"])}, path: {best["pathlen"]}, configs landing home: {best["hits"]}')
+print("ok: " + str(best["ok"]).replace(" ", ""))
 print("rows: [" + ", ".join('"' + "".join(row) + '"' for row in g) + "]")
