@@ -364,14 +364,14 @@ const HUNT = {
           game: { type: "halfsunk", message: ["YOU ARE MY", "FAVORITE", "ADVENTURE"] } }
       ],
       piece: "A" },
-    // No GPS for this one: it opens on the night of the Geminids (Sunday evening Dec 13 until dawn
-    // Monday Dec 14), and she unlocks it by pointing her phone at the Moon.
+    // No GPS for this one: it opens for three Geminid nights (Saturday evening Dec 12 until
+    // Tuesday morning Dec 15), and she unlocks it by pointing her phone at the Moon.
     { name: "Under the Stars",    icon: "stargaze", aim: true, piece: "O",
-      opens: "2026-12-13T17:00:00-07:00", closes: "2026-12-14T07:30:00-07:00",
-      opensText: "This adventure opens on the evening of Sunday, December 13, the peak of the Geminid meteor shower. Save the date!",
-      closedText: "The night of the Geminids has passed.",
+      opens: "2026-12-12T17:00:00-07:00", closes: "2026-12-15T07:30:00-07:00",
+      opensText: "This adventure opens on the evening of Saturday, December 12, as the Geminid meteor shower builds to its peak. You can go out on Saturday, Sunday or Monday night, so pick the clearest one. Save the date!",
+      closedText: "The nights of the Geminids have passed.",
       aimText: "When it’s dark and you’re under the open sky, point your phone at the Moon to begin.",
-      about: "A night of stargazing on the peak of the Geminid meteor shower, the best night of the year for shooting stars. For this one you’ll need a truly dark sky, far from the glow of the city: somewhere you could see the Milky Way on a moonless night, like a mountain canyon, a dark-sky park or the desert. The light pollution map below shows the darkest skies near you (the darker the color, the better). Look for an open spot with a wide view of the sky to the east and north, and let someone know where you’re going.",
+      about: "A night of stargazing during the Geminid meteor shower, the best shooting stars of the year. It peaks on Sunday night, but Saturday and Monday are nearly as good, so check the weather and choose the clearest night. For this one you’ll need a truly dark sky, far from the glow of the city: somewhere you could see the Milky Way on a moonless night, like a mountain canyon, a dark-sky park or the desert. The light pollution map below shows the darkest skies near you (the darker the color, the better). Look for an open spot with a wide view of the sky to the east and north, and let someone know where you’re going.",
       link: { label: "Find a dark sky near you", url: "https://www.lightpollutionmap.info/" },
       quote: { text: "Doubt thou the stars are fire;\nDoubt that the sun doth move;\nDoubt truth to be a liar;\nBut never doubt I love.",
                by: "William Shakespeare, Hamlet" },
@@ -383,7 +383,7 @@ const HUNT = {
           { heading: "Before you go",
             text: "1. Bundle up. December nights in Salt Lake are below freezing, and you’ll be sitting still. Bring a hat, gloves, and a blanket or camp chair.\n2. Fill a thermos with something warm.\n3. Turn your phone brightness all the way down. Bright screens undo your night vision.\n4. Optional: a free stargazing app like SkyView Lite or Stellarium can tell you what you’re looking at if you get stuck. Just hold your phone up to the sky." },
           { heading: "Your star mission",
-            text: "1. Find the darkest open spot you can, with a wide view of the sky to the east. The Moon sets around 9:20 pm, and the sky only gets darker and busier after that. The shooting stars peak around 2 am, but you’ll see plenty well before then.\n2. Let your eyes adjust: put on the playlist and spend 15 minutes just looking up, no screens. You’ll be amazed how many more stars appear.\n3. Find the twins: face east and look about halfway up. Two bright stars sit side by side like a pair of eyes. Those are Castor and Pollux, the heads of Gemini. Every Geminid seems to fly out from right beside them, so if you trace a shooting star backward, it points to the twins.\n4. Don’t stare right at them, though. Lie back and rest your eyes on a wide patch of sky a little away from the twins, where the streaks are longest. Be patient: they come in bunches, with quiet stretches in between.\n5. Count them. Give it at least half an hour and keep a tally of every shooting star you see. Geminids are slow and bright, and some glow yellow or green.\n6. Make a wish on the first one. Don’t tell me what it is." },
+            text: "1. Find the darkest open spot you can, with a wide view of the sky to the east. The Moon sets around 8:20 pm on Saturday, 9:20 pm on Sunday and 10:20 pm on Monday, and the sky only gets darker and busier after that. The shooting stars peak around 2 am, but you’ll see plenty well before then.\n2. Let your eyes adjust: put on the playlist and spend 15 minutes just looking up, no screens. You’ll be amazed how many more stars appear.\n3. Find the twins: face east and look about halfway up. Two bright stars sit side by side like a pair of eyes. Those are Castor and Pollux, the heads of Gemini. Every Geminid seems to fly out from right beside them, so if you trace a shooting star backward, it points to the twins.\n4. Don’t stare right at them, though. Lie back and rest your eyes on a wide patch of sky a little away from the twins, where the streaks are longest. Be patient: they come in bunches, with quiet stretches in between.\n5. Count them. Give it at least half an hour and keep a tally of every shooting star you see. Geminids are slow and bright, and some glow yellow or green.\n6. Make a wish on the first one. Don’t tell me what it is." },
           { heading: "Your turn",
             text: "When you’ve made your wish, tap the button below." }
         ],
@@ -1008,7 +1008,7 @@ const ICONS = {
     <path d="M42 3 L46.5 13.5 L57.5 14.5 L49 21.8 L51.6 32.6 L42 27 L32.4 32.6 L35 21.8 L26.5 14.5 L37.5 13.5 Z" fill="#FFDB75" ${S}/>
     ${eyes(38.5,45.5,18.5)}${smile(42,22,2.2)}
     <rect x="9" y="41" width="46" height="20" rx="10" fill="#FFFFFF" ${S}/>
-    <text x="32" y="55.8" text-anchor="middle" font-family="Fredoka, ui-rounded, sans-serif" font-weight="700" font-size="13" fill="#3A2140">Dec 13</text></svg>`,
+    <text x="32" y="55.8" text-anchor="middle" font-family="Fredoka, ui-rounded, sans-serif" font-weight="700" font-size="13" fill="#3A2140">Dec 12</text></svg>`,
   star: `<svg viewBox="0 0 64 64"><path d="M32 6 L39 22 L56 24 L43 36 L47 54 L32 45 L17 54 L21 36 L8 24 L25 22 Z" fill="#FFDB75" ${S}/>
     ${eyes(27,37,30)}${cheeks(23,41,35)}${smile(32,35,3)}</svg>`
 };
