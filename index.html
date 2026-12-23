@@ -830,6 +830,14 @@ label.ghost{display:block; text-align:center; color:var(--muted); border:2px das
 .bkClues button{vertical-align:top; font:inherit; color:inherit; text-align:left; background:none; border:0; padding:0; cursor:pointer}
 .bkClues button.done{opacity:.45; text-decoration:line-through}
 @media (prefers-reduced-motion: reduce){ .bkBook{transition:none} .bkSay b{animation:none} }
+/* Finished puzzles on the win screen: the picture stays, the controls go */
+.finished :is(.xwBar, .xwBtns, .xwInput, .stWord, .stProg, .stBtns, .cxGrid, .cxLives, .cxCtr, .sbBtns, .wdKeys, .shTurn, .shHow, .shWhen, .lkInfo, .lkHint, input, button.primary, .cursor){display:none}
+.finished [hidden]{display:none}
+.finished :is(button, [role=button], .xwCell){cursor:default; pointer-events:none}
+.finished > .status:empty{display:none}
+.xwMore{margin-top:.9rem}
+.xwMore summary{cursor:pointer; text-align:center; font-weight:800; color:var(--muted)}
+.doneBig{margin:.7rem 0 0; text-align:center; font:700 1.6rem/1.2 "Fredoka", ui-rounded, sans-serif; color:var(--heart)}
 .hsBob{animation:hsBob 4.2s ease-in-out infinite}
 @keyframes hsBob{50%{transform:translateY(1.6px)}}
 .lk.calm .hsBob{animation:none}
@@ -1618,10 +1626,9 @@ function renderPlace(app, i){
       card.append(u);
     }
   }
-  // Games that can show their finished board keep it on the win screen.
-  const KEEP = {bookshelf};
-  const finished = solved && e.game && KEEP[e.game.type];
-  if (finished) finished(card, e.game, null, true);
+  // Once solved, the finished board stays on the win screen. Every game takes a 4th argument, true = show it finished.
+  const finished = solved && e.game && GAMES[e.game.type];
+  if (finished){ finished(card, e.game, null, true); card.lastElementChild.classList.add("finished"); }
   app.append(card);
 
   if (solved){
@@ -1653,7 +1660,7 @@ function renderPlace(app, i){
 }
 
 /* Mini crossword */
-function crossword(root, game, onWin){
+function crossword(root, game, onWin, finished){
   const sol = game.rows.map(r => r.toUpperCase());
   const H = sol.length, W = sol[0].length;
   const isBlk = (r, c) => r < 0 || c < 0 || r >= H || c >= W || sol[r][c] === ".";
@@ -1823,11 +1830,18 @@ function crossword(root, game, onWin){
     else if (k === "Backspace" && inp.value === " "){ ev.preventDefault(); backspace(); }
     else if (k === " "){ ev.preventDefault(); const o = dir === "A" ? "D" : "A"; if (clueAt(cur[0], cur[1], o)){ dir = o; draw(); } }
   });
+  if (finished){
+    sol.forEach((row, r) => [...row].forEach((ch, c) => { if (ch !== ".") fill[r][c] = ch; }));
+    over = true;
+    const more = el("details", {class:"xwMore"});
+    more.append(el("summary", {}, "Show the clues"), lists);
+    wrap.append(more);
+  }
   draw();
 }
 
 /* Strands game */
-function strands(root, game, onWin){
+function strands(root, game, onWin, finished){
   const rows = game.rows.map(r => r.toUpperCase());
   const C = rows[0].length, letters = rows.join("");
   const words = game.words.map(w => ({word: w.word.toUpperCase(), path: w.path, span: !!w.spangram}));
@@ -1981,13 +1995,14 @@ function strands(root, game, onWin){
   });
 
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => board.isConnected && lines(), 100); });
+  if (finished){ words.forEach(w => { w.found = true; w.path.forEach(k => owner[k] = w); }); over = true; }
   draw();
   requestAnimationFrame(lines);
   if (document.fonts) document.fonts.ready.then(() => board.isConnected && lines());
 }
 
 /* Connections game */
-function connections(root, game, onWin){
+function connections(root, game, onWin, finished){
   const GROUP_COLORS = {yellow:"var(--butter)", green:"var(--mint)", blue:"var(--sky)", purple:"var(--lilac)"};
   const shuffle = a => { const r = [...a]; for (let k = r.length - 1; k > 0; k--){ const j = Math.floor(Math.random() * (k + 1)); [r[k], r[j]] = [r[j], r[k]]; } return r; };
   let remaining, selected, found, lives, busy, over;
@@ -2078,6 +2093,7 @@ function connections(root, game, onWin){
     }
   });
   reset();
+  if (finished){ remaining = []; over = true; game.groups.forEach(showGroup); draw(); }
 }
 
 /* Typing on a computer keyboard: only while this game is on screen */
@@ -2089,6 +2105,13 @@ function onKeys(root, fn){
   };
   addEventListener("keydown", h);
 }
+// The message a finished puzzle spelled, shown big under its picture on the win screen.
+function doneSay(...parts){
+  const d = el("div", {class:"doneSay"});
+  if (parts.length > 1 && parts[0]) d.append(el("p", {class:"bkNow"}, parts[0]));
+  d.append(el("p", {class:"doneBig"}, parts[parts.length - 1]));
+  return d;
+}
 function flashMsg(msg, t, cls){
   clearTimeout(msg._t); msg.textContent = t; msg.className = "status" + (cls ? " " + cls : "");
   if (t && cls !== "ok") msg._t = setTimeout(() => { msg.textContent = ""; }, 2200);
@@ -2096,7 +2119,7 @@ function flashMsg(msg, t, cls){
 
 /* Morse lantern: a cabin window blinks the message. There's no key on purpose;
    the "MORSE CABIN" sign is the only hint. */
-function morse(root, game, onWin){
+function morse(root, game, onWin, finished){
   const CODE = {A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",
     N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..",
     0:"-----",1:".----",2:"..---",3:"...--",4:"....-",5:".....",6:"-....",7:"--...",8:"---..",9:"----."};
@@ -2217,12 +2240,13 @@ function morse(root, game, onWin){
   };
   bGo.addEventListener("click", check);
   inp.addEventListener("keydown", ev => { if (ev.key === "Enter") check(); });
+  if (finished){ done = true; light(true); blanks.replaceWith(doneSay(words.join(" "))); return; }
   light(false); timer = setTimeout(tick, 1200);
 }
 
 /* Reflection: a mountain lake at dawn. The message isn't on the shore at all;
    it only shows up upside down in the rippling water. */
-function reflection(root, game, onWin){
+function reflection(root, game, onWin, finished){
   const lines = [].concat(game.message).map(l => String(l).toUpperCase());
   const words = lines.join(" ").split(/\s+/).filter(Boolean);
   const W = 360, H = 480, SHORE = 222;
@@ -2304,6 +2328,7 @@ function reflection(root, game, onWin){
   const msg = el("p", {class:"status", role:"status"});
   wrap.append(blanks, inp, bGo, msg);
   root.append(wrap);
+  if (finished){ wrap.classList.add("calm"); blanks.replaceWith(doneSay(lines.join(" "))); return; }
   let done = false;
   const check = () => {
     if (done || !inp.value.trim()) return;
@@ -2382,7 +2407,7 @@ function answerBox(wrap, lead, placeholder, answer, onRight){
 
 /* Mirror lake (spot the difference): the water is almost a perfect mirror of the shore,
    but nine things don't match. Each difference found gives a letter; unscramble them. */
-function mirrordiff(root, game, onWin){
+function mirrordiff(root, game, onWin, finished){
   const letters = String(game.letters || "ADVENTURE").toUpperCase().split("");
   const W = 360, H = 480, S = 222, p = "md";
   // Where each difference sits on the shore. Its twin in the water is at (x, 2S - y).
@@ -2488,6 +2513,7 @@ function mirrordiff(root, game, onWin){
     marks.prepend(g); setTimeout(() => g.remove(), 2600);
     hints--; bHint.textContent = hints ? "Hint (" + hints + " left)" : "No hints left"; bHint.disabled = !hints;
   });
+  if (finished){ DIFFS.forEach((d, k) => hit(k)); over = true; wrap.classList.add("calm"); info.replaceWith(doneSay(game.lead, letters.join(""))); return; }
   answerBox(wrap, game.lead || "", "Your answer", letters.join(""), msg => {
     over = true; wrap.classList.add("calm");
     flashMsg(msg, (game.lead ? game.lead + " " : "") + letters.join("").toLowerCase() + "! 💕", "ok");
@@ -2497,7 +2523,7 @@ function mirrordiff(root, game, onWin){
 
 /* Sunbeam: tap the flat stones to turn them. Each stone bounces the dawn light.
    Light the lily pads in the right order and bring the beam to the dock. */
-function sunbeam(root, game, onWin){
+function sunbeam(root, game, onWin, finished){
   const rows = game.rows, R = rows.length, C = rows[0].length, word = game.word.toUpperCase();
   const CELL = 48, X0 = 36, Y0 = 92, W = 360, H = Y0 + R * CELL + 50;
   const [dockSide, dockAt] = game.dock;   // ["bottom", column] or ["right", row]
@@ -2605,6 +2631,7 @@ function sunbeam(root, game, onWin){
   root.append(wrap);
 
   let over = false;
+  if (finished) stones.forEach(s => { s.v ^= 1; s.turns++; });   // turn every stone the right way
   function draw(){
     stones.forEach(s => { s.spin.style.transform = `rotate(${s.a0 + s.turns * 90}deg)`; });
     const t = trace();
@@ -2619,7 +2646,7 @@ function sunbeam(root, game, onWin){
       over = true; wrap.classList.add("calm"); svg.classList.add("won");
       info.textContent = "The light reaches the dock!";
       flashMsg(msg, (game.lead ? game.lead + " " : "") + word.toLowerCase() + "! 💕", "ok");
-      setTimeout(onWin, 2200);
+      if (!finished) setTimeout(onWin, 2200);
     } else if (t.end === "dock") info.textContent = "The light reaches the dock, but the letters aren’t right yet.";
   }
   draw();
@@ -2628,7 +2655,7 @@ function sunbeam(root, game, onWin){
 /* Satellite beam: the space version of sunbeam. A light goes straight up from a dish on Earth,
    bounces off the satellites she turns, crosses the letter-stars in order, and must come back
    down to Earth at the glowing heart. */
-function satbeam(root, game, onWin){
+function satbeam(root, game, onWin, finished){
   const rows = game.rows, R = rows.length, C = rows[0].length, word = game.word.toUpperCase();
   const CELL = 48, X0 = 36, Y0 = 34, W = 360, GB = Y0 + R * CELL, H = GB + 74;
   const sats = new Map(), pads = new Map(), rocks = new Set();
@@ -2769,6 +2796,7 @@ function satbeam(root, game, onWin){
   root.append(wrap);
 
   let over = false;
+  if (finished) sats.forEach(s => { if (s.v !== s.sol){ s.v = s.sol; s.turns++; } });
   function draw(){
     sats.forEach(s => { s.spin.style.transform = `rotate(${s.a0 + s.turns * 90}deg)`; });
     const t = trace();
@@ -2784,7 +2812,7 @@ function satbeam(root, game, onWin){
       over = true; wrap.classList.add("calm"); svg.classList.add("won"); hint.hidden = true;
       info.textContent = "The light comes home to Earth!";
       flashMsg(msg, (game.lead ? game.lead + " " : "") + (game.say || word.toLowerCase()) + "! 💕", "ok");
-      setTimeout(onWin, 2600);
+      if (!finished) setTimeout(onWin, 2600);
     } else if (t.end === "home") info.textContent = "The light comes home, but the letters aren’t right yet.";
   }
   draw();
@@ -2792,7 +2820,7 @@ function satbeam(root, game, onWin){
 
 /* Half-sunk letters: wooden letter blocks floating in the lake, cut in half by the water.
    You only see the tops and their reflections, which can fool you (P or R? E or F?). */
-function halfsunk(root, game, onWin){
+function halfsunk(root, game, onWin, finished){
   const lines = [].concat(game.message).map(l => String(l).toUpperCase());
   const W = 360, H = 480, S = 196, p = "hs";
   const LY = [282, 362, 442], FS = [27, 31, 34];
@@ -2843,6 +2871,7 @@ function halfsunk(root, game, onWin){
   lines.join(" ").split(/\s+/).filter(Boolean).forEach(w => blanks.append(el("span", {"aria-hidden":"true"}, "_ ".repeat(w.length).trim())));
   wrap.append(scene, blanks);
   root.append(wrap);
+  if (finished){ wrap.classList.add("calm"); blanks.replaceWith(doneSay(lines.join(" "))); return; }
   answerBox(wrap, "", "Your answer", lines.join(""), msg => {
     wrap.classList.add("calm");
     flashMsg(msg, "You read the water! 💕", "ok");
@@ -3084,7 +3113,7 @@ function skyMoon(J){
 const COMPASS16 = ["north","north-northeast","northeast","east-northeast","east","east-southeast","southeast","south-southeast",
   "south","south-southwest","southwest","west-southwest","west","west-northwest","northwest","north-northwest"];
 
-function starhop(root, game, onWin){
+function starhop(root, game, onWin, finished){
   const LAT = game.lat || 40.7239, LNG = game.lng || -111.8494;
   const hops = game.hops, letters = String(game.message).toUpperCase().replace(/\s+/g, "");
   const preview = game.preview || "2026-12-14T03:15:00Z";   // 8:15 pm in Salt Lake on December 13
@@ -3262,13 +3291,20 @@ function starhop(root, game, onWin){
   bL.addEventListener("click", () => { facing -= 45; draw(); });
   bR.addEventListener("click", () => { facing += 45; draw(); });
 
-  pick(); draw(); showClue();
+  pick();
+  if (finished){
+    hops.forEach((h, k) => found.push(k)); n = hops.length; draw();
+    tray.querySelectorAll("span").forEach((d, k) => { d.textContent = letters[k]; d.classList.add("on"); });
+    clueBox.append(doneSay(game.lead, String(game.message).toUpperCase()));
+    return;
+  }
+  draw(); showClue();
   // Keep the map in step with the turning sky
   timer = setInterval(() => { if (!document.body.contains(wrap)){ clearInterval(timer); return; } if (live){ pick(); draw(); } }, 60000);
 }
 
 /* Spelling Bee game */
-function spellingbee(root, game, onWin){
+function spellingbee(root, game, onWin, finished){
   const mid = game.center.toUpperCase();
   let outer = [...game.letters.toUpperCase()];
   const all = new Set([mid, ...outer]);
@@ -3277,6 +3313,7 @@ function spellingbee(root, game, onWin){
   const pangrams = words.filter(isPangram);
   const goal = Math.min(game.goal || words.length, words.length);
   const found = [];
+  const BEE = "hunt-bee-" + mid + outer.join("");   // her words, kept on this phone for the win screen
   let entry = "", over = false;
 
   const wrap = el("div", {class:"sb"});
@@ -3340,7 +3377,7 @@ function spellingbee(root, game, onWin){
     found.push(w); entry = "";
     flashMsg(msg, isPangram(w) ? "Pangram! 🌸 Every letter!" : ["Nice!", "Lovely!", "Great!", "Yes!"][found.length % 4], "ok");
     if (found.length >= goal && pangrams.every(p => found.includes(p))){
-      over = true; draw(); flashMsg(msg, "You did it! 💕", "ok"); setTimeout(onWin, 1100); return;
+      over = true; try { localStorage.setItem(BEE, JSON.stringify(found)); } catch(e){} draw(); flashMsg(msg, "You did it! 💕", "ok"); setTimeout(onWin, 1100); return;
     }
     if (found.length >= goal) flashMsg(msg, "That’s enough words! Now find the pangram, the word that uses every letter.", "ok");
     draw();
@@ -3353,11 +3390,20 @@ function spellingbee(root, game, onWin){
     else if (ev.key === "Backspace"){ ev.preventDefault(); del(); }
     else if (/^[a-z]$/i.test(ev.key) && all.has(ev.key.toUpperCase())) add(ev.key.toUpperCase());
   });
+  if (finished){
+    try { found.push(...(JSON.parse(localStorage.getItem(BEE)) || []).filter(w => words.includes(w))); } catch(e){}
+    const saved = found.length;
+    if (!saved) found.push(...pangrams);
+    entry = pangrams[0] || ""; over = true;
+    drawHive(); draw();
+    if (!saved){ prog.hidden = true; list.hidden = true; }   // solved on another phone or before words were kept: just the pangram
+    return;
+  }
   drawHive(); draw();
 }
 
 /* Wordle game */
-function wordle(root, game, onWin){
+function wordle(root, game, onWin, finished){
   const ans = game.answer.toUpperCase(), N = ans.length, TRIES = game.tries || 6;
   let rows, cur, over, keyState;
   const wrap = el("div", {class:"wd"});
@@ -3430,10 +3476,11 @@ function wordle(root, game, onWin){
     else if (/^[a-z]$/i.test(ev.key)) add(ev.key.toUpperCase());
   });
   reset();
+  if (finished){ rows = [{word: ans, res: score(ans)}]; over = true; draw(); while (grid.children.length > 1) grid.lastChild.remove(); }
 }
 
 /* Word ladder game: change one letter at a time, with a clue for each step */
-function ladder(root, game, onWin){
+function ladder(root, game, onWin, finished){
   const L = game.ladders.map(l => ({start:l.start.toUpperCase(), end:l.end.toUpperCase(), title:l.title,
     rungs:l.rungs.map(r => ({word:r.word.toUpperCase(), clue:r.clue}))}));
   const at = L.map(() => 0);   // how many rungs solved in each ladder
@@ -3487,6 +3534,7 @@ function ladder(root, game, onWin){
       wrap.append(box);
     });
   }
+  if (finished) L.forEach((l, n) => { at[n] = l.rungs.length; });
   draw();
 }
 
