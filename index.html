@@ -15,7 +15,7 @@
                 Delete "soon: true," to reveal a place.
      name     - shown on the tile (keep it short)
      icon     - climb, mountain, art, bag, book, giraffe, trees, coffee,
-                duck, guitar, koi, beach, lighthouse, bridge, candy, market, mystery-spot,
+                duck, guitar, fireside, koi, beach, lighthouse, bridge, candy, market, mystery-spot,
                 teapot, arch, gift, star, whale
      lat/lng  - location; radius = how close (metres) to unlock
      puzzle   - shown once they arrive (line breaks are kept)
@@ -79,6 +79,9 @@
                   b = "\\" satellite, letters = stars. New grids come from tools/satbeam_gen.py (WORD SEED).
                 Half-sunk letters (wooden letter blocks with only their tops above water):
                 { type: "halfsunk", message: ["YOU ARE MY", "FAVORITE", "ADVENTURE"] }   (up to 3 lines)
+                Bookshelf (put the books in order from the clues; their first letters spell the message):
+                { type: "bookshelf", books: [titles in the right order], start: [the same books' numbers (from 0) in mixed-up order],
+                  clues: [...], words: [letters in each word of the message], lead: "line shown above the message", say: "the message" }
                 Star hop (a live map of the real sky; each star she finds gives one letter of the message,
                 then she watches for a shooting star):
                 { type: "starhop", message: "SAME MOON AND STARS", lead: "line shown above the message at the end",
@@ -403,7 +406,47 @@ const HUNT = {
     { soon: true, name: "H Rock",             icon: "mountain", lat: 40.73055, lng: -111.81129, radius: 80,  puzzle: "PUZZLE 2",  answers: ["answer2"],  prize: "PRIZE 2",  piece: "T" },
     { soon: true, name: "UMFA",               icon: "art",      lat: 40.76046, lng: -111.84331, radius: 90,  puzzle: "PUZZLE 3",  answers: ["answer3"],  prize: "PRIZE 3",  piece: "O" },
     { soon: true, name: "Savers",             icon: "bag",      lat: 40.70105, lng: -111.80381, radius: 90,  puzzle: "PUZZLE 4",  answers: ["answer4"],  prize: "PRIZE 4",  piece: "H" },
-    { soon: true, name: "Barnes & Noble",     icon: "book",     lat: 40.72511, lng: -111.85921, radius: 90,  puzzle: "PUZZLE 5",  answers: ["answer5"],  prize: "PRIZE 5",  piece: "V" },
+    // In Chagrin Falls, Ohio, about 6 miles from Beachwood. Delete "soon: true," to reveal it.
+    { soon: true, name: "Fireside Book Shop", icon: "fireside", lat: 41.43020, lng: -81.39178, radius: 100, piece: "V",
+      about: "Three floors of new and gently used books in the middle of Chagrin Falls, Ohio, open since 1963.\n\nOpen:\nMonday–Saturday, 10am–8:30pm\nSunday, 10am–6pm\n\nHours can change around the holidays, so call before you go: 440-247-4050.",
+      link: { label: "Book shop website", url: "https://www.firesidebookshop.com/" },
+      quote: { text: "There is no Frigate like a Book\nTo take us Lands away\nNor any Coursers like a Page\nOf prancing Poetry –",
+               by: "Emily Dickinson" },
+      intro: {
+        sections: [
+          { text: "A bookstore is the best kind of place to be apart in, because every book is a way of being somewhere else with someone. If I were there, I’d lose you within five minutes, and then I’d have the pleasure of finding you again, a floor away, with your head tilted sideways to read the spines.\n\nSo wander for both of us today. Take the slow way up the stairs. Somewhere in all those pages there are people who waited, and wrote letters, and crossed oceans, and found each other at the end. I’ve always liked those stories. I like ours best." },
+          { heading: "How the shop began",
+            text: "In 1963, two sisters named Barbara Lewis and Muriel Stoner opened a little book shop across the street from where you’re standing. Five years later they bought this building, which had been an auto supply store with an apartment upstairs, and moved all their books in. They’ve been here ever since: proof that a place can start out as one thing and turn into something much better." },
+          { heading: "Your bookshop mission",
+            text: "1. Find the fire: they say there’s a fireplace upstairs that gave the shop its name. See if you can track it down.\n2. Go back to the beginning: climb to the children’s floor at the top and find a book you loved when you were little. Read the first page.\n3. Ask the books: choose any book, close your eyes, open it anywhere and put your finger down. The sentence you land on is our fortune. Write it down so you can read it to me later.\n4. Choose our book: find one you’d like us to read out loud to each other someday. You don’t have to buy it. Just remember the title." },
+          { heading: "Your turn",
+            text: "When you have our fortune and our book, tap the button below." }
+        ],
+        button: "I found our book!"
+      },
+      photo: {
+        heading: "Picture time!",
+        text: "Take a picture of yourself with the book you chose for us to open your puzzle."
+      },
+      puzzle: "Someone has mixed up the classics! Use the clues to put all eleven books back in order, from left to right. Tap one book, then another, to swap them.\n\nThe clues don’t name the books. If one stumps you, you’re standing in the right place to look it up. When the shelf is right, it has something to tell you.",
+      game: {
+        type: "bookshelf",
+        lead: "Our best chapters are still ahead, so…",
+        say: "turn the page",
+        words: [4, 3, 4],
+        books: ["Treasure Island", "Ulysses", "Rebecca", "Northanger Abbey", "To the Lighthouse", "Hamlet",
+                "Emma", "Persuasion", "Anne of Green Gables", "Great Expectations", "East of Eden"],
+        start: [6, 9, 4, 7, 0, 10, 2, 8, 5, 1, 3],
+        clues: [
+          "The hunt for pirate gold is at the far left. The family saga of the Salinas Valley is at the far right.",
+          "The Prince of Denmark stands in the exact middle.",
+          "The book that takes place on a single June day in Dublin is right beside the pirates.",
+          "The boat trip that keeps being put off is just to the left of the Prince of Denmark.",
+          "Three of these are by Jane Austen. The girl who has read too many spooky novels comes first. Somewhere after her, the matchmaker and the second chance at love stand side by side, with the matchmaker on the left.",
+          "The bride whose own name we never learn is just to the left of the girl who has read too many spooky novels.",
+          "The jilted bride who stopped all her clocks stands between the red-haired orphan and the Salinas Valley, with the orphan on her left."
+        ]
+      } },
     { soon: true, name: "Hogle Zoo",          icon: "giraffe",  lat: 40.75037, lng: -111.81417, radius: 250, puzzle: "PUZZLE 6",  answers: ["answer6"],  prize: "PRIZE 6",  piece: "I" },
     { soon: true, name: "Wasatch Hollow",     icon: "trees",    lat: 40.73449, lng: -111.84399, radius: 150, puzzle: "PUZZLE 7",  answers: ["answer7"],  prize: "PRIZE 7",  piece: "E" },
     { soon: true, name: "Loki Coffee",        icon: "coffee",   lat: 40.75015, lng: -111.88152, radius: 60,  puzzle: "PUZZLE 8",  answers: ["answer8"],  prize: "PRIZE 8",  piece: "F" },
@@ -759,6 +802,31 @@ label.ghost{display:block; text-align:center; color:var(--muted); border:2px das
 .sbTwinkle{animation:sbTw 3s ease-in-out infinite}
 @keyframes sbTw{50%{opacity:.25}}
 @media (prefers-reduced-motion: reduce){ .sbTwinkle, .sbHome{animation:none} }
+.bk{margin-top:1rem}
+.bkShelf{display:flex; align-items:flex-end; gap:2px; height:216px; padding:14px 6px 0; border-radius:12px 12px 4px 4px;
+  background:linear-gradient(#5A3A2A, #7A5038); border-bottom:12px solid #A8744C}
+.bkBook{flex:1 1 0; min-width:0; height:var(--h); padding:0; border:0; border-radius:3px 3px 0 0; background:var(--b); color:#FFF3DC; cursor:pointer;
+  font:600 13px/1 "Fredoka", ui-rounded, sans-serif; display:flex; align-items:center; justify-content:center; touch-action:manipulation;
+  box-shadow:inset 3px 0 0 rgba(255,255,255,.14), inset -3px 0 0 rgba(0,0,0,.18), inset 0 8px 0 rgba(255,219,117,.35), inset 0 -8px 0 rgba(255,219,117,.35); transition:transform .18s}
+.bkBook:focus-visible{outline:3px solid #FFDB75; outline-offset:1px}
+.bkBook.up{transform:translateY(-12px); filter:brightness(1.25); outline:2px solid #FFDB75}
+.bkBook.lock{box-shadow:inset 0 8px 0 #8FDFC5, inset 0 -8px 0 #8FDFC5; cursor:default}
+.bkTitle{writing-mode:vertical-rl; white-space:nowrap; height:calc(100% - 26px)}
+.bkTitle b{font-weight:inherit}
+.bk.won .bkTitle b{animation:bkGlow .5s ease-out var(--d, 0s) both}
+@keyframes bkGlow{ to{color:#FFDB75; text-shadow:0 0 8px #FFDB75, 0 0 2px #FFDB75} }
+.bkNow{text-align:center; font-weight:800; margin:.8rem 0 0; min-height:1.6rem}
+.bk .status{margin:.2rem 0 .6rem; text-align:center}
+.bkSay{display:flex; flex-wrap:wrap; justify-content:center; gap:.2rem .8rem; margin:.4rem 0 0; font:700 1.9rem/1.2 "Fredoka", ui-rounded, sans-serif; color:var(--heart)}
+.bkSay b{display:inline-block; animation:bkIn .5s ease-out both}
+@keyframes bkIn{ from{opacity:0; transform:translateY(8px)} }
+.bkTip{margin:1.1rem 0 .3rem; color:var(--muted); font-size:.9rem; font-weight:700}
+.bkClues{margin:0; padding-left:1.5rem}
+.bkClues li{margin:.7rem 0}
+.bk .sbBtns .cxBtn{max-width:9.5rem; white-space:nowrap}
+.bkClues button{vertical-align:top; font:inherit; color:inherit; text-align:left; background:none; border:0; padding:0; cursor:pointer}
+.bkClues button.done{opacity:.45; text-decoration:line-through}
+@media (prefers-reduced-motion: reduce){ .bkBook{transition:none} .bkSay b{animation:none} }
 .hsBob{animation:hsBob 4.2s ease-in-out infinite}
 @keyframes hsBob{50%{transform:translateY(1.6px)}}
 .lk.calm .hsBob{animation:none}
@@ -998,6 +1066,12 @@ const ICONS = {
     <path d="M52 8 L58 20 H46 Z M52 16 L59 30 H45 Z" fill="#8FDFC5" ${S} stroke-width="2"/>
     <path d="M18 48 C22 46 26 50 30 48 M36 44 C40 42 44 46 48 44" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
     ${eyes(28,36,40)}<path d="M30 43.5 q2 1.6 4 0" fill="none" ${S} stroke-width="1.8"/></svg>`,
+  fireside: `<svg viewBox="0 0 64 64"><rect x="10" y="20" width="44" height="36" rx="3" fill="#FFB894" ${S}/>
+    <rect x="5" y="14" width="54" height="8" rx="3" fill="#C4B0FF" ${S}/>
+    <path d="M20 56 V40 C20 27 44 27 44 40 V56 Z" fill="#3A2140" ${S}/>
+    <path d="M32 54 C24 54 23 46 28 42 C28 45 31 45 31 42 C31 39 32 37 34 35 C34 40 41 43 40 49 C39 53 36 54 32 54 Z" fill="#FFDB75" ${S} stroke-width="2"/>
+    <rect x="13" y="4" width="6" height="10" rx="1" fill="#FF8FB8" ${S} stroke-width="2"/><rect x="19" y="2" width="6" height="12" rx="1" fill="#8FDFC5" ${S} stroke-width="2"/><rect x="25" y="5" width="6" height="9" rx="1" fill="#9DD2FF" ${S} stroke-width="2"/>
+    <path d="M47 13 C42 10 42 5 47 7 C52 5 52 10 47 13 Z" fill="#FF4F8B" ${S} stroke-width="2"/></svg>`,
   gift: `<svg viewBox="0 0 64 64"><rect x="10" y="26" width="44" height="30" rx="5" fill="#C4B0FF" ${S}/>
     <rect x="7" y="18" width="50" height="10" rx="4" fill="#FF8FB8" ${S}/><path d="M32 18 V56" ${S}/>
     <path d="M32 18 C24 6 14 12 20 18 M32 18 C40 6 50 12 44 18" fill="none" ${S}/></svg>`,
@@ -1516,7 +1590,7 @@ function renderPlace(app, i){
   const card = el("section", {class:"card" + (flash === "arrive" ? " reveal" : "")});
   card.append(el("h2", {}, "Your puzzle"));
   card.append(el("p", {class:"text"}, e.puzzle));
-  const GAMES = {connections, strands, crossword, spellingbee, wordle, ladder, morse, reflection, mirrordiff, sunbeam, satbeam, halfsunk, starhop};
+  const GAMES = {connections, strands, crossword, spellingbee, wordle, ladder, morse, reflection, mirrordiff, sunbeam, satbeam, halfsunk, starhop, bookshelf};
   if (!solved && e.game && GAMES[e.game.type]){
     GAMES[e.game.type](card, e.game, () => solve(i, c));
     if (TEST){
@@ -2840,6 +2914,103 @@ function aimUnlock(card, e, onDone){
     setTimeout(() => { if (!done) fallback.hidden = false; }, 30000);
     const tick = setInterval(() => { if (done || !document.body.contains(view)){ clearInterval(tick); stop(); } }, 2000);
   });
+}
+
+/* Bookshelf: put the books in order using the clues. Tap one, then another, to swap them.
+   When the shelf is right, the first letters light up and spell the message. */
+function bookshelf(root, game, onWin){
+  const N = game.books.length, order = game.start.slice();
+  const INKS = ["#8C3B4A", "#2F5D62", "#6B4A7D", "#A3622B", "#35507F", "#4D6B3C"];
+  let picked = null, hintsLeft = game.hints ?? 3, over = false;
+  const locked = new Set();
+  const wrap = el("div", {class:"bk"});
+  const shelf = el("div", {class:"bkShelf", role:"group", "aria-label":"Bookshelf, left to right"});
+  const books = game.books.map((title, b) => {
+    const d = el("button", {type:"button", class:"bkBook"});
+    d.style.setProperty("--b", INKS[(b * 5 + 2) % INKS.length]);
+    d.style.setProperty("--h", 88 + (b * 7) % 13 + "%");
+    const t = el("span", {class:"bkTitle"});
+    t.append(el("b", {}, title[0]), title.slice(1));
+    d.append(t);
+    d.addEventListener("click", () => tap(b));
+    return d;
+  });
+  const now = el("p", {class:"bkNow", "aria-live":"polite"});
+  const list = el("ol", {class:"bkClues"});
+  game.clues.forEach(c => {
+    const li = el("li"), b = el("button", {type:"button", "aria-pressed":"false"}, c);
+    b.addEventListener("click", () => b.setAttribute("aria-pressed", String(b.classList.toggle("done"))));
+    li.append(b); list.append(li);
+  });
+  const btns = el("div", {class:"sbBtns"});
+  const bCheck = el("button", {type:"button", class:"cxBtn"}, "Check");
+  const bHint = el("button", {type:"button", class:"cxBtn"});
+  const msg = el("p", {class:"status", role:"status"});
+  btns.append(bCheck, bHint);
+  wrap.append(shelf, now, msg, btns, el("p", {class:"bkTip"}, "Tap a clue to cross it off."), list);
+  root.append(wrap);
+
+  const solved = () => order.every((b, k) => b === k);
+  function draw(){
+    order.forEach((b, k) => {
+      const d = books[b];
+      if (shelf.children[k] !== d) shelf.insertBefore(d, shelf.children[k] || null);
+      d.classList.toggle("up", picked === b);
+      d.classList.toggle("lock", locked.has(b));
+      d.setAttribute("aria-pressed", String(picked === b));
+      d.setAttribute("aria-label", game.books[b] + ", place " + (k + 1) + " of " + N + (locked.has(b) ? ", in the right place" : ""));
+    });
+    now.textContent = picked != null ? game.books[picked] : "Tap a book to pull it out";
+    bHint.textContent = "Hint (" + hintsLeft + " left)";
+    bHint.disabled = over || !hintsLeft;
+  }
+  function swap(a, b){
+    const i = order.indexOf(a), j = order.indexOf(b);
+    order[i] = b; order[j] = a;
+  }
+  function tap(b){
+    if (over) return;
+    msg.textContent = "";
+    if (locked.has(b)){ msg.className = "status"; msg.textContent = "That one is already in the right place."; return; }
+    if (picked == null) picked = b;
+    else if (picked === b) picked = null;
+    else { swap(picked, b); picked = null; }
+    draw();
+    if (solved()) win();
+  }
+  function win(){
+    over = true; picked = null; draw();
+    bCheck.disabled = true;
+    wrap.classList.add("won");
+    now.textContent = game.lead || "";
+    const out = el("p", {class:"bkSay", "aria-label": game.say});
+    let k = 0;
+    (game.words || [N]).forEach(n => {
+      const w = el("span", {"aria-hidden":"true"});
+      for (let j = 0; j < n; j++, k++){ const l = el("b", {}, game.books[k][0].toUpperCase()); l.style.animationDelay = k * .14 + "s"; w.append(l); }
+      out.append(w);
+    });
+    now.after(out);
+    books.forEach((d, b) => d.style.setProperty("--d", b * .14 + "s"));
+    setTimeout(onWin, N * 140 + 3200);
+  }
+  bCheck.addEventListener("click", () => {
+    if (over) return;
+    const n = order.filter((b, k) => b === k).length;
+    msg.className = "status";
+    msg.textContent = n + " of " + N + " books " + (n === 1 ? "is" : "are") + " in the right place.";
+  });
+  bHint.addEventListener("click", () => {
+    if (over || !hintsLeft) return;
+    const k = order.findIndex((b, i) => b !== i);
+    if (k < 0) return;
+    hintsLeft--; picked = null;
+    swap(k, order[k]); locked.add(k);
+    msg.className = "status ok"; msg.textContent = game.books[k] + " is back where it belongs.";
+    draw();
+    if (solved()) win();
+  });
+  draw();
 }
 
 /* Star hop: a live map of the real sky over Salt Lake. The stars are all drawn plain white,
